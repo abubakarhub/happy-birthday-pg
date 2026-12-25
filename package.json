@@ -2,7 +2,7 @@
   "name": "birthday-arcade",
   "private": true,
   "scripts": {
-    "test": "node build.cjs && node tests/arcade.cjs",
+    "test": "node build.cjs && node tests/arcade.cjs && node tests/upgrade.cjs",
     "screens": "node tests/screens.cjs \"dist/Birthday Arcade.html\"",
     "build": "node build.cjs"
   },

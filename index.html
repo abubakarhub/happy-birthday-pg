@@ -9,11 +9,19 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="arcade.css">
   <link rel="stylesheet" href="finish.css">
+  <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="party.css">
+  <script id="local">if(location.protocol==='file:')document.write('<script src="offline-media.js"><\/script>')</script>
   <script defer src="assets/confetti.js"></script>
   <script defer src="birthday.js"></script>
   <script defer src="art.js"></script>
   <script defer src="arcade.js"></script>
   <script defer src="scrapbook.js"></script>
+  <script defer src="player.js"></script>
+  <script defer src="rewards.js"></script>
+  <script defer src="activities.js"></script>
+  <script defer src="ending.js"></script>
+  <script defer src="navigation.js"></script>
 </head>
 <body data-theme="lemon">
   <svg class="sheets" aria-hidden="true" width="0" height="0">
@@ -27,14 +35,26 @@
   </svg>
   <aside id="decor" aria-hidden="true"></aside>
   <main id="frame" aria-label="Birthday Arcade">
-    <div id="board"><div id="scene"></div></div>
+    <section id="stage">
+      <div id="board"><div id="scene"></div></div>
+      <footer id="audioDock" aria-label="Section audio">
+        <div id="mini">
+          <button aria-label="Playlist and notes" id="queue">♫ <span></span></button>
+          <button id="miniPlay"></button>
+          <button id="miniNext" aria-label="Next song"></button>
+        </div>
+        <button id="sound" aria-label="Mute all audio"></button>
+      </footer>
+    </section>
     <nav aria-label="Birthday scenes">
       <button id="back" aria-label="Previous scene"></button>
-      <div id="steps"></div>
+      <button id="menu" aria-label="Scenes and discoveries"></button>
       <button id="skip" aria-label="Skip to next scene"></button>
     </nav>
     <noscript>Please enable JavaScript to open your gift.</noscript>
   </main>
+  <dialog id="sheet" aria-label="Arcade options"></dialog>
+  <div id="toast" role="status"></div>
   <div id="status" class="sr" role="status"></div>
   <dialog id="viewer" aria-label="Scrapbook viewer"></dialog>
 </body>

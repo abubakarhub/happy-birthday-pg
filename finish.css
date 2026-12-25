@@ -4,8 +4,8 @@
 .card2{left:275px;top:582px;width:207px;height:207px;--rot:13deg;animation-delay:.14s}
 .card:not(.polaroid){--rot:0deg}
 .photo,.front,.reverseSide{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
-.photo{touch-action:none;transform-style:preserve-3d;transition:transform .5s,scale .2s}
-.front,.reverseSide{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.photo{touch-action:none;transition:scale .2s}
+.front,.reverseSide{backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .48s,visibility 0s .24s}
 .polaroid .front,.reverseSide{background:linear-gradient(123deg,#fffef8,#fff2eb);padding:16px}
 .polaroid:not(.card0) .front{padding:10px}
 .front img,.sunset{display:block;height:100%;width:100%;object-fit:cover;border-radius:5px}
@@ -13,9 +13,10 @@
 .front em{display:block;position:relative;font:700 47px/1.2 Caveat,cursive;white-space:nowrap;letter-spacing:-2px;text-overflow:ellipsis;overflow:hidden;height:78px}
 .front em:after{content:'';position:absolute;width:48%;border-top:6px solid #ff2084;bottom:8px;right:16%;rotate:-2deg;border-radius:50%}
 .print{width:100%;height:100%}
-.reverseSide{display:grid;place-items:center;transform:rotateY(180deg);font:700 32px/1.1 Caveat,cursive;color:var(--plum);background:repeating-linear-gradient(#fff3dd 0 33px,#ead7db 33px 34px)}
+.reverseSide{display:grid;place-items:center;visibility:hidden;transform:perspective(800px) rotateY(180deg);font:700 32px/1.1 Caveat,cursive;color:var(--plum);background:repeating-linear-gradient(#fff3dd 0 33px,#ead7db 33px 34px)}
 .card0 .reverseSide{font-size:51px}
-.flipped .photo{transform:rotateY(180deg)}
+.flipped .front{visibility:hidden;transform:perspective(800px) rotateY(-180deg)}
+.flipped .reverseSide{visibility:visible;transform:perspective(800px) rotateY(0)}
 .flip{position:absolute;bottom:16px;right:12px;width:50px;height:50px;background:var(--cream);border-width:2px;box-shadow:0 2px var(--plum)}
 .card0 .flip{right:-16px;bottom:12px;background:#ff9ccc}
 .card1 .flip{right:auto;left:18px}

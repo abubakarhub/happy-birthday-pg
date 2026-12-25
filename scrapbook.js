@@ -45,11 +45,11 @@ function scrapbook(){
     <section id="album" aria-label="Scrapbook"></section>
     ${put('washi',117,169,151)}${put('cherries',348,164,132,'drift')}
     ${put('chrome',0,172,82,'gleam')}${put('gold',431,306,57,'gleam')}
-    ${put('music',395,386,98,'drift')}${put('phones',130,673,185,'drift')}
-    ${put('chrome',16,769,66,'gleam')}`+action('One last thing');
+    <button class="peel peelMusic" aria-label="Open playlist">${sprite('music')}</button><button class="peel peelPhones" aria-label="Play or pause the mix">${sprite('phones')}</button>
+    ${put('chrome',16,769,66,'gleam')}`+action('Next surprise');
   if(pages>1)scene.insertAdjacentHTML('beforeend',`<div class="paging"><button aria-label="Previous group">${icon('prev')}</button><span></span><button aria-label="Next group">${icon('next')}</button></div>`);
   function illustration(item,full=false){
-    if(item.src)return `<img draggable="false" src="${escapeText(item.src)}" alt="${escapeText(item.caption)}" style="object-position:${escapeText(item.focus||'center')}">`;
+    if(item.src)return `<img draggable="false" src="${escapeText(mediaURL(item.src))}" alt="${escapeText(item.caption)}" style="object-position:${escapeText(item.focus||'center')}">`;
     if(item.key==='sunset')return sunset();
     return `<div class="print ${item.key} ${full?'enlarged':''}">${sprite(item.key)}</div>`;
   }
@@ -74,7 +74,7 @@ function scrapbook(){
       const photo=el.querySelector('.photo'), flip=el.querySelector('.flip');
       flip.onclick=()=>{
         flip.setAttribute('aria-pressed',String(el.classList.toggle('flipped')));
-        el.style.zIndex=++top;
+        el.style.zIndex=++top;effect('paper');
       };
       let start, dx=0,dy=0,moved=false;
       photo.onpointerdown=e=>{
@@ -104,7 +104,7 @@ function scrapbook(){
         if(moved&&e.detail)return;
         selected=albumPage*3+i;
         if(selected>=album.length)selected=album.length+(i-current.length);
-        openViewer(cards);
+        effect('camera');openViewer(cards);
       };
     });
   }
@@ -116,7 +116,9 @@ function scrapbook(){
       <div><button id="less" aria-label="Previous photo">${icon('prev')}</button>
       <button id="show" aria-label="Start slideshow">${icon('play')}</button>
       <button id="more" aria-label="Next photo">${icon('next')}</button></div>`;
+    let scale=1,tx=0,ty=0;
     function show(delta){
+      scale=1;tx=ty=0;
       selected=wrap(selected+delta,items.length);
       const item=items[selected];
       $('figure').innerHTML=illustration(item,true)+`<figcaption>${escapeText(item.caption)}</figcaption>`;
@@ -132,9 +134,30 @@ function scrapbook(){
       e.currentTarget.innerHTML=icon(slideshow?'pause':'play');
       e.currentTarget.ariaLabel=slideshow?'Pause slideshow':'Start slideshow';
     };
-    let x;
-    viewer.onpointerdown=e=>x=e.clientX;
-    viewer.onpointerup=e=>{if(Math.abs(e.clientX-x)>45)show(e.clientX<x?1:-1)};
+    const points=new Map();
+    let origin,span,base=1,pan=false;
+    const distance=()=>{const [a,b]=points.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+    const zoom=()=>{const pic=$('figure').firstElementChild;pic.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`};
+    viewer.onpointerdown=e=>{
+      if(!e.target.closest('figure'))return;
+      viewer.setPointerCapture(e.pointerId);
+      points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(points.size===1){origin=[e.clientX,e.clientY,tx,ty];pan=scale>1}
+      if(points.size===2){span=distance()||1;base=scale;pan=true}
+    };
+    viewer.onpointermove=e=>{
+      if(!points.has(e.pointerId))return;
+      points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(points.size===2){scale=Math.min(4,Math.max(1,base*distance()/span));if(scale===1)tx=ty=0;zoom()}
+      else if(scale>1&&origin){const d=160*(scale-1);tx=Math.max(-d,Math.min(d,origin[2]+e.clientX-origin[0]));ty=Math.max(-d,Math.min(d,origin[3]+e.clientY-origin[1]));zoom()}
+    };
+    viewer.onpointerup=e=>{
+      if(!points.delete(e.pointerId))return;
+      if(!pan&&origin&&Math.abs(e.clientX-origin[0])>45)show(e.clientX<origin[0]?1:-1);
+      origin=null;
+    };
+    viewer.onpointercancel=()=>points.clear();
+    viewer.ondblclick=e=>{if(e.target.closest('figure')){scale=scale>1?1:2;tx=ty=0;zoom()}};
     viewer.onkeydown=e=>{
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopPropagation();show(e.key==='ArrowLeft'?-1:1)}
     };
@@ -145,43 +168,7 @@ function scrapbook(){
     on(document,'keydown',e=>{if(e.key==='ArrowRight')group(1);if(e.key==='ArrowLeft')group(-1)});
   }
   sceneLife.signal.addEventListener('abort',stop);
-  on('#action','click',()=>go(5));render();
+  on('.peelMusic','click',playlist);
+  on('.peelPhones','click',()=>current()?toggleMusic():playlist());
+  on('#action','click',()=>leaveThen(nextScene,'flip'));render();
 }
-
-function cake(){
-  scene.innerHTML=title('cake',66,19,381)+rays(13,149,0)+rays(440,147,180)+
-    put('curl',31,283,76,'reverse')+put('silver',377,273,73,'drift')+sprinkles()+`
-    ${put('cake',23,297,452,'frosting')}
-    <div class="smoke"><i></i><i></i><i></i></div>
-    <button id="flame" aria-label="Blow out the candle">${sprite('flame')}${rays(-44,28)}${rays(102,28,180)}</button>
-    <p class="greeting" aria-live="polite">Close your eyes. Make a wish.<br>And don’t tell anyone!</p>`+action('Blow it out');
-  function blow(){
-    if(scene.classList.contains('out'))return;
-    scene.classList.add('out');$('#flame').disabled=true;
-    after(720,()=>{
-      scene.classList.add('celebrate');
-      $('.greeting').classList.toggle('named',Boolean(birthday.name));
-      $('.greeting').textContent=birthday.name?birthday.wish.replace('birthday!',`birthday, ${birthday.name}!`):birthday.wish.replace('! ','!\n');
-      $('#action span').textContent='Play again';
-      for(let i=0;i<6;i++)after(i*290,()=>{
-        burst(i%2?.65:.35,.19+Math.random()*.22,50,{shapes:['star','circle'],spread:360,startVelocity:25,gravity:.66});
-      });
-    });
-  }
-  on('#flame','click',blow);
-  on('#action','click',()=>scene.classList.contains('celebrate')?go(0):blow());
-}
-
-pages = [gift, mix, game, prize, scrapbook, cake];
-$('#decor').innerHTML=['silver','curl','gold','chrome','loop','silver','gold','chrome'].map((key,i)=>`<div class="deco d${i}">${sprite(key)}</div>`).join('');
-$('#back').innerHTML=icon('prev');$('#skip').innerHTML=icon('next');
-$('#back').onclick=()=>go(page-1);$('#skip').onclick=()=>go(page+1);
-names.forEach((name,index)=>{
-  const button=document.createElement('button');
-  button.ariaLabel=`${index+1}. ${name}`;button.title=name;
-  button.onclick=()=>go(index);
-  $('#steps').append(button);
-});
-window.addEventListener('resize',resize);
-new ResizeObserver(resize).observe(frame);
-go(0);

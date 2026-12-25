@@ -7,3 +7,5 @@ personal/
 .env.*
 .vercel/
 .netlify/
+offline-media.js
+*.dat
